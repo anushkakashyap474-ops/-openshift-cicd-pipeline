@@ -50,7 +50,19 @@
     padding: 20px 24px;
     border-bottom: 1px solid #eee;
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
+  }
+  .sender-input {
+    flex: 1 1 140px;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .sender-input:focus {
+    border-color: #2a5298;
   }
   #messageInput {
     flex: 1;
@@ -112,6 +124,13 @@
     font-size: 11px;
     color: #999;
   }
+  .sender-name {
+    font-weight: 600;
+    color: #2a5298;
+    font-size: 12px;
+    margin-bottom: 2px;
+    display: block;
+  }
   .delete-btn {
     background: none;
     border: none;
@@ -152,6 +171,8 @@
   </div>
 
   <div class="form-area">
+    <input type="text" id="senderName" class="sender-input" placeholder="Your name" maxlength="50">
+    <input type="email" id="senderEmail" class="sender-input" placeholder="Your email" maxlength="100">
     <input type="text" id="messageInput" placeholder="Type a message..." maxlength="200">
     <button id="sendBtn">Send</button>
   </div>
@@ -201,6 +222,7 @@
         <div class="message-card">
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
+              <strong class="sender-name">${escapeHtml(msg.sender_name || "Anonymous")}</strong>
               <p>${escapeHtml(msg.text)}</p>
               <span>${formatTime(msg.created_at)}</span>
             </div>
@@ -227,6 +249,8 @@
 
   async function sendMessage() {
     const text = messageInput.value.trim();
+    const sender_name = document.getElementById("senderName").value.trim();
+    const sender_email = document.getElementById("senderEmail").value.trim();
     if (!text) return;
 
     sendBtn.disabled = true;
@@ -236,7 +260,7 @@
       await fetch(`${API_BASE}/api/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text })
+        body: JSON.stringify({ text, sender_name, sender_email })
       });
       messageInput.value = "";
       await loadMessages();
