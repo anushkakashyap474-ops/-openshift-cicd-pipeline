@@ -40,14 +40,13 @@ app.get('/api/messages', async (req, res) => {
 });
 
 app.post('/api/messages', async (req, res) => {
-  const { text } = req.body;
+  const { text, sender_name, sender_email } = req.body;
   const result = await pool.query(
-    'INSERT INTO messages (text) VALUES ($1) RETURNING *',
-    [text]
+    'INSERT INTO messages (text, sender_name, sender_email) VALUES ($1, $2, $3) RETURNING *',
+    [text, sender_name, sender_email]
   );
   res.json(result.rows[0]);
 });
-
 app.delete('/api/messages/:id', async (req, res) => {
   const { id } = req.params;
   await pool.query('DELETE FROM messages WHERE id = $1', [id]);
